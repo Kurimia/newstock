@@ -350,11 +350,16 @@ details.more[open] summary::after{content:"－"}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:999px;padding:4px;margin:12px 0}
 .seg button{border:0;background:none;border-radius:999px;padding:8px;font-weight:700;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.seg.kseg{grid-template-columns:1fr 1fr 1fr}
 .kseg{background:var(--card);margin:0 0 14px}
 .kseg span{font-family:var(--font-num);margin-left:4px;opacity:.7}
-.olink{margin:4px 0 0 auto;display:flex}
+.olinks{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 14px}
+.olink{margin:4px 0 0;display:flex}
 .ohead{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .olink[hidden],.olist[hidden],#articleList[hidden]{display:none!important}
+.parea{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin:10px 2px 0}
+.parea small{font-size:12px;font-weight:400;color:var(--muted)}
+.ocard .otop .tag.t-topic{background:var(--bg);color:var(--ink)}
 .olist{display:flex;flex-direction:column;gap:12px}
 .olead{font-size:13px;color:var(--muted);line-height:1.7;margin:0 2px 2px}
 .ocard{background:var(--card);border-radius:var(--r-lg);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
@@ -445,6 +450,7 @@ details.heavy .ocard>.otop,details.heavy .ocard>h3{display:none}
 @keyframes blink{50%{opacity:.25}}
 .st-top .ttl{font-size:13px;font-weight:700}
 .st-part{display:flex;gap:4px;background:rgba(255,255,255,.55);border-radius:999px;padding:3px}
+@media (max-width:400px){.st-part button{padding:6px 10px!important;font-size:12.5px!important}.st-top{gap:6px!important}}
 .st-part button{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:#141416;cursor:pointer;white-space:nowrap}
 .st-part button[aria-pressed="true"]{background:#141416;color:#fff}
 .st-top .x{margin-left:auto;background:rgba(255,255,255,.7);border:0;width:38px;height:38px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
@@ -459,6 +465,8 @@ details.heavy .ocard>.otop,details.heavy .ocard>h3{display:none}
 .monitor .m-head{margin-top:6px;font-size:15px;font-weight:700;line-height:1.5;max-width:50%}
 .monitor .m-head small{display:block;font-size:11px;color:#ffad7c;font-weight:700}
 .monitor .m-list{list-style:none;margin:6px 0 0;padding:0;font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:2px;max-width:56%}
+.monitor .m-list.cp{max-width:62%}
+.monitor .m-list.cp li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .monitor .m-list em{font-style:normal;font-size:10px;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:0 6px;margin-right:6px}
 .monitor .m-in{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
 .anchor{position:absolute;z-index:2;right:-2%;top:calc(21vh + 40px);height:34vh;pointer-events:none;transform-origin:50% 100%;animation:breathe 4.5s ease-in-out infinite}
@@ -562,7 +570,7 @@ details.heavy .ocard>.otop,details.heavy .ocard>h3{display:none}
     <div class="mkt" id="mkt"></div>
     <div class="sec"><h2 id="newsCount">今日のニュース</h2><a class="more-link" href="#articles">ぜんぶ読む</a></div>
     <div class="hnews" id="hnews"></div>
-    <button type="button" class="more-link olink" id="otherLink" data-other hidden></button>
+    <div class="olinks"><button type="button" class="more-link olink" id="polLink" data-other="pol" hidden></button><button type="button" class="more-link olink" id="lifeLink" data-other="life" hidden></button></div>
     <div class="sec"><h2>マイ銘柄</h2><a class="more-link" href="#stocks">くわしく</a></div>
     <div class="card slist" id="hstocks"></div>
     <p class="howto" id="howto"></p>
@@ -570,9 +578,10 @@ details.heavy .ocard>.otop,details.heavy .ocard>h3{display:none}
 
   <section class="view" id="view-articles">
     <div class="sec"><h2>今日の記事</h2><button type="button" class="more-link" data-story>ハイライト</button></div>
-    <div class="seg kseg" role="group" aria-label="記事の種類"><button type="button" data-kind="stock" aria-pressed="true">株のニュース</button><button type="button" data-kind="other" aria-pressed="false">そのほか<span id="otherN"></span></button></div>
+    <div class="seg kseg" role="group" aria-label="記事の種類"><button type="button" data-kind="stock" aria-pressed="true">経済</button><button type="button" data-kind="pol" aria-pressed="false">政治<span id="polN"></span></button><button type="button" data-kind="life" aria-pressed="false">くらし<span id="lifeN"></span></button></div>
     <div id="articleList" style="display:flex;flex-direction:column;gap:16px"></div>
-    <div id="otherList" class="olist" hidden></div>
+    <div id="polList" class="olist" hidden></div>
+    <div id="lifeList" class="olist" hidden></div>
   </section>
 
   <section class="view" id="view-stocks">
@@ -608,7 +617,7 @@ details.heavy .ocard>.otop,details.heavy .ocard>h3{display:none}
 
 <div class="studio" id="studio" role="dialog" aria-modal="true" aria-label="朝のニュース番組">
   <div class="beams"></div><div class="set"></div>
-  <div class="st-top"><span class="onair">ON AIR</span><div class="st-part" role="group" aria-label="番組のパート"><button type="button" data-part="econ" aria-pressed="true">経済</button><button type="button" data-part="other" aria-pressed="false">そのほか</button></div><button type="button" class="x" id="stClose" aria-label="番組を閉じる">×</button></div>
+  <div class="st-top"><span class="onair">ON AIR</span><div class="st-part" role="group" aria-label="番組のパート"><button type="button" data-part="econ" aria-pressed="true">経済</button><button type="button" data-part="pol" aria-pressed="false">政治</button><button type="button" data-part="life" aria-pressed="false">くらし</button></div><button type="button" class="x" id="stClose" aria-label="番組を閉じる">×</button></div>
   <div class="st-bars" id="stBars"></div>
   <div class="monitor night grain" id="stMon"></div>
   <div class="anchor" role="img" aria-label="ニュースを読むキャスター"><span class="fstack" data-stack></span></div>
@@ -705,6 +714,9 @@ const signed = n => (Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "−" : "±")
 const short = n => { const a=Math.abs(Math.round(n)); const s = Math.round(n)>0?"+":Math.round(n)<0?"−":"±"; return a>=10000 ? s+(a/10000).toFixed(1)+"万円" : s+a.toLocaleString("ja-JP")+"円"; };
 const flat = s => String(s).replace(/\n/g,"");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* 政治・くらしのニュースの置き場。政治は日本→海外の順。古い形（other）は、くらしとして扱う */
+const SEC = { pol: [...(DAY.politics||[])].sort((x,y)=> (x.area==="日本"?0:1) - (y.area==="日本"?0:1)), life: DAY.life || DAY.other || [] };
+const SECNAME = { pol:"政治", life:"くらし" };
 const withTerms = s => esc(s).replace(/\{\{(\w+)\|([^}]+)\}\}/g, (_,id,label) => `<button type="button" class="term" data-term="${id}">${label}</button>`);
 const dirClass = d => d > 0 ? "up" : d < 0 ? "down" : "flat";
 const pct = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(1) + "%";
@@ -818,20 +830,33 @@ function render(){
     </button>`;}).join("");
   document.getElementById("howto").textContent = "試作版：データは11月27日朝の時点です。値動きを見せるため、11月4日の終値で買ったことにして、11月26日までの値で計算しています。日本株は26日（木）の大引け（15時30分の値）、米国株は米国の25日（水）の値です（26日は感謝祭で休場でした）。エヌビディアとマイクロソフトの11/26は、休場のため前の値のまま表示しています。エヌビディアの11/12・11/13・11/19・11/24の終値は、報じられた下落率・上昇率から計算した近い値です（11/24の155.38ドルは、25日の前日比（−6.08ドル）とも合いました。11/25は149.30ドルで、ヤフー・ファイナンスの終値表示の値です）。11/23は165.05ドルに直しました（前の版の164.4ドルは計算値でした）。マイクロソフトの11/5の終値も近い値です。マイクロソフトの11/20は484.52ドル、11/23は492.50ドルに直しました（前の版は484.04ドルのままでした。11/23は1つのサイトの値で、ほかでは確認できていません）。マイクロソフトの11/24と11/25は終値を確認できなかったため、23日の値のまま表示しています。11/19は20日の記事にある前日終値です。ソフトバンクグループとフジクラの11/18の終値は、11/19の前日比から求めた値です。マイクロソフトの11/18、関西電力の11/17・11/18は終値を確認できなかったため、前の日の値のまま表示しています。関西電力の11/19は20日の前日終値から、11/20と11/24は15時30分の値です。関西電力の11/25と11/26は確認できなかったため、24日の値のまま表示しています。11/24〜11/26のソフトバンクグループ・アドバンテストと、11/24・11/25のフジクラは、財経新聞（フィスコ）の15時30分時点の表の値で、公式の終値と書かれたページは確認できていません。フジクラの11/26は終値を確認できなかったため、25日の値のまま表示しています。11/26の個別株（フジクラ・関西電力・LINEヤフー・INPEX）は、トレーダーズ・ウェブと株探のページを取得できず、確認できませんでした。LINEヤフーの11/24・11/25は、トレーダーズ・ウェブの日別の表（15時30分、15分遅れの表示）の値です。LINEヤフーの11/11と11/26、INPEXの11/19〜11/26は終値を確認できなかったため、表示していません。ドル円の11/26は、東京の幅（158.95〜159.26円）とロンドンの159.20円近辺（見出しのみ確認）から、159.2円としました（NYは休場で、確定した終値は確認できていません）。ドル円の11/25は、ニューヨークの幅（158.66〜159.38円）の中ほど（159.0円）で、確定した終値は確認できていません。11/24は、引け際の幅（159.00〜159.35円）の中ほど（159.2円）でした。11/23は、報じられた取引中の値（158.98円）で、11/20はニューヨークの終値（158.57円）、11/19以前は東京の17時ごろの値です。原油は、11/25の先物の期近の価格（84.19ドル）を、ヤフー・ファイナンスの表示から使っています（11/24の価格は確認できていません）。26日は米国の感謝祭のため、25日の値のままです。25日のNYダウなど米国3指数の終値は、ヤフー・ファイナンスの表示の値で、24日はHNGNの記事の値です（前日比から求めた24日のダウの値とは、1ドルほどの差があります）。本番では毎朝7時ごろにClaudeが記事と株価を更新します。投資のおすすめではありません。";
 
-  /* そのほかのニュース（株価と関係しない話題。重めの話題はたたんで表示） */
-  const OTH = DAY.other || [];
-  document.getElementById("otherN").textContent = OTH.length ? `（${OTH.length}）` : "";
-  const ol = document.getElementById("otherLink"); ol.hidden = !OTH.length; ol.textContent = `そのほかのニュース ${OTH.length}本`;
+  /* 政治（日本・海外）とくらしのニュース。株価とは直接関係しない話題。重めの話題はたたんで表示 */
+  const polLinkEl = document.getElementById("polLink"), lifeLinkEl = document.getElementById("lifeLink");
+  const NPOL = SEC.pol.length, NLIFE = SEC.life.length;
+  document.getElementById("polN").textContent = NPOL ? `（${NPOL}）` : "";
+  document.getElementById("lifeN").textContent = NLIFE ? `（${NLIFE}）` : "";
+  polLinkEl.hidden = !NPOL; polLinkEl.textContent = `政治のニュース ${NPOL}本`;
+  lifeLinkEl.hidden = !NLIFE; lifeLinkEl.textContent = `くらしのニュース ${NLIFE}本`;
   const ocard = o => `<div class="ocard">
-      <div class="otop"><span class="tag t-${o.tag}">${o.tag}</span><span class="when">${esc(o.when||"")}</span></div>
+      <div class="otop">${o.area ? `<span class="tag t-${o.area}">${o.area}</span><span class="tag t-topic">${esc(o.tag)}</span>` : `<span class="tag t-${o.tag}">${o.tag}</span>`}<span class="when">${esc(o.when||"")}</span></div>
       <h3>${esc(o.title)}</h3>
       ${o.body.map(p=>`<p>${withTerms(p)}</p>`).join("")}
       ${o.todo ? `<div class="todo"><b>自分でできること</b><ul>${o.todo.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       <div class="src">出典：${o.sources.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>
     </div>`;
-  document.getElementById("otherList").innerHTML = OTH.length ? `<div class="ohead"><p class="olead">株の値動きとは直接関係しない、くらしとお金の話題です。少し重めの話題は、たたんであります。読みたいときだけ開いてください。</p><button type="button" class="btn line castbtn" data-cast-other>▶ キャスターで聞く</button></div>` + OTH.map(o => o.heavy
-      ? `<details class="heavy"><summary><small>少し重めの話題・${esc(o.tag)}${o.when?"・"+esc(o.when):""}</small><b>${esc(o.title)}</b><em>タップで読む</em></summary>${ocard(o)}</details>`
-      : ocard(o)).join("") : `<p class="olead">今日は、そのほかのニュースはありません。</p>`;
+  const ofold = o => o.heavy
+    ? `<details class="heavy"><summary><small>少し重めの話題・${o.area?esc(o.area)+"・":""}${esc(o.tag)}${o.when?"・"+esc(o.when):""}</small><b>${esc(o.title)}</b><em>タップで読む</em></summary>${ocard(o)}</details>`
+    : ocard(o);
+  const polArea = area => {
+    const xs = SEC.pol.filter(o => o.area === area);
+    return `<div class="parea">${area}の政治<small>${xs.length}本</small></div>` + (xs.length ? xs.map(ofold).join("") : `<p class="olead">今朝は、確認できた${area}の政治のニュースがありません。</p>`);
+  };
+  document.getElementById("polList").innerHTML = NPOL
+    ? `<div class="ohead"><p class="olead">日本の政治と、海外の政治を、別々に調べました。賛成する側と反対する側の主張を並べますが、どちらが正しいかは決めません。少し重めの話題は、たたんであります。</p><button type="button" class="btn line castbtn" data-cast-part="pol">▶ キャスターで聞く</button></div>` + polArea("日本") + polArea("海外")
+    : `<p class="olead">今日は、政治のニュースはありません。</p>`;
+  document.getElementById("lifeList").innerHTML = NLIFE
+    ? `<div class="ohead"><p class="olead">税金・給付・値上げ・料金など、くらしとお金に関わる話題です。少し重めの話題は、たたんであります。読みたいときだけ開いてください。</p><button type="button" class="btn line castbtn" data-cast-part="life">▶ キャスターで聞く</button></div>` + SEC.life.map(ofold).join("")
+    : `<p class="olead">今日は、くらしのニュースはありません。</p>`;
 
   /* 記事 */
   document.getElementById("articleList").innerHTML = DAY.articles.map((a,ai) => {
@@ -1059,10 +1084,10 @@ let resetArmed = false;
 
 /* ===== クリック ===== */
 let artKind = "stock";
-function setKind(k){ artKind = k; document.querySelectorAll(".kseg [data-kind]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.kind===k)); document.getElementById("articleList").hidden = k!=="stock"; document.getElementById("otherList").hidden = k!=="other"; }
+function setKind(k){ artKind = k; document.querySelectorAll(".kseg [data-kind]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.kind===k)); document.getElementById("articleList").hidden = k!=="stock"; document.getElementById("polList").hidden = k!=="pol"; document.getElementById("lifeList").hidden = k!=="life"; }
 document.addEventListener("click", e => {
   const kb = e.target.closest(".kseg [data-kind]"); if (kb){ setKind(kb.dataset.kind); return; }
-  if (e.target.closest("[data-other]")){ go("articles"); setKind("other"); scrollTo(0,0); return; }
+  const od = e.target.closest("[data-other]"); if (od){ go("articles"); setKind(od.dataset.other === "life" ? "life" : "pol"); scrollTo(0,0); return; }
   const t = e.target.closest(".term"); if (t){ openWord(t.dataset.term); return; }
   if (e.target.closest("[data-close]")){ closeSheet(); return; }
   const tr = e.target.closest("[data-trade]"); if (tr){ const [id,side]=tr.dataset.trade.split(":"); openTrade(id, side); return; }
@@ -1087,7 +1112,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-goto]");
   if (g){ const el=document.getElementById(g.dataset.goto); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"start"}); return; }
   const j = e.target.closest("[data-go]"); if (j){ const [v,id]=j.dataset.go.split(":"); go(v,id); return; }
-  if (e.target.closest("[data-cast-other]")){ openCast(0, "other"); return; }
+  const cp = e.target.closest("[data-cast-part]"); if (cp){ openCast(0, cp.dataset.castPart); return; }
   const cs = e.target.closest("[data-cast]"); if (cs){ openCast(+cs.dataset.cast); return; }
   const s = e.target.closest("[data-story]"); if (s){ openStory(); }
 });
@@ -1119,12 +1144,18 @@ function buildStory(){
       A(`<p class="hook">${a.hook.split("\n").map(l=>`<mark>${esc(l)}</mark>`).join("")}</p>`,.15)+
       A(`<p class="stitle">${esc(a.short)}</p>`,.6)+
       A(`<span class="simp">${imp}</span>`,1.0)+
-      (i===NA-1 && !(DAY.other||[]).length ? A(`<span class="btn line go end">記事をじっくり読む</span>`,1.4) : "")});
+      (i===NA-1 && !SEC.pol.length && !SEC.life.length ? A(`<span class="btn line go end">記事をじっくり読む</span>`,1.4) : "")});
   });
-  if ((DAY.other||[]).length) S.push({dur:4200, html:
-    A(`<p class="lead">そのほかのニュース</p>`,0)+
-    `<ul class="three olines">${DAY.other.map((o,i)=>A(`<li><em>${o.tag}</em>${esc(o.title)}</li>`,.25+i*.2)).join("")}</ul>`+
-    A(`<span class="btn line go end">記事をじっくり読む</span>`,.4+DAY.other.length*.2)});
+  /* 最後に、政治（日本・海外）とくらしのニュースの見出しだけを、箇条書きで見せる */
+  const shortOf = o => o.short || o.title;
+  if (SEC.pol.length) S.push({dur:5200, html:
+    A(`<p class="lead">政治のニュース</p>`,0)+
+    `<ul class="three olines">${SEC.pol.map((o,i)=>A(`<li><em>${esc(o.area||o.tag)}</em>${esc(shortOf(o))}</li>`,.25+i*.18)).join("")}</ul>`+
+    (!SEC.life.length ? A(`<span class="btn line go end">記事をじっくり読む</span>`,.4+SEC.pol.length*.18) : "")});
+  if (SEC.life.length) S.push({dur:4400, html:
+    A(`<p class="lead">くらしのニュース</p>`,0)+
+    `<ul class="three olines">${SEC.life.map((o,i)=>A(`<li><em>${esc(o.tag)}</em>${esc(shortOf(o))}</li>`,.25+i*.2)).join("")}</ul>`+
+    A(`<span class="btn line go end">記事をじっくり読む</span>`,.4+SEC.life.length*.2)});
   document.getElementById("storySlides").innerHTML = S.map(s=>`<section class="slide">${s.html}</section>`).join("");
   document.getElementById("storyBars").innerHTML = S.map(()=>`<i><b></b></i>`).join("");
   sDur = S.map(s=>s.dur);
@@ -1324,7 +1355,7 @@ const firstSentence = t => { const x = plain(t); const k = x.indexOf("。"); ret
 function buildCast(){
   const p = portfolio();
   document.querySelectorAll(".st-part [data-part]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.part===ST.part));
-  if (ST.part === "other"){ buildCastOther(p); return; }
+  if (ST.part !== "econ"){ buildCastSec(p, ST.part); return; }
   const byId = Object.fromEntries(p.rows.map(s=>[s.id,s]));
   const NA = DAY.articles.length, day = DAY.label.replace(" 朝の便","");
   const L = [];
@@ -1338,7 +1369,7 @@ function buildCast(){
     const r = a.stocks.reduce((s,id)=>s+byId[id].day,0);
     L.push({g:ai+1, a:ai, kind:"impact", val:r, text: a.stocks.length ? `このニュースに関係する株は、きのう、合わせて ${signed(r)} 動きました。` : `あなたの持ち株には、直接の関係はありません。`});
   });
-  L.push({g:NA+1, kind:"close", text:"以上、株と経済のニュースでした。続けて、そのほかのニュースも聞けますよ。"});
+  L.push({g:NA+1, kind:"close", text:"以上、株と経済のニュースでした。続けて、政治やくらしのニュースも聞けますよ。"});
   ST.lines = L; ST.groups = NA + 2;
   document.getElementById("stBars").innerHTML = Array.from({length:ST.groups},()=>"<i><b></b></i>").join("");
   document.getElementById("stTicker").innerHTML = DAY.market.map(m=>`<span>${m.k} ${m.v} <b class="${m.dir>0?"up":m.dir<0?"down":""}">${m.d}</b></span>`).join("") +
@@ -1348,29 +1379,50 @@ function castTicker(p){
   document.getElementById("stTicker").innerHTML = DAY.market.map(m=>`<span>${m.k} ${m.v} <b class="${m.dir>0?"up":m.dir<0?"down":""}">${m.d}</b></span>`).join("") +
     p.rows.filter(r=>r.base).map(r=>`<span>${r.name} ${native(r)} <b class="${dirClass(r.chg)}">${pct(r.chg)}</b></span>`).join("");
 }
-function buildCastOther(p){
-  const OT = DAY.other || [], NO = OT.length, L = [];
-  L.push({g:0, kind:"oopen", text: NO ? `ここからは、そのほかのニュースです。今日は${NO}本です。` : "今日は、そのほかのニュースはありません。"});
+const secItems = () => SEC[ST.part] || [];
+function buildCastSec(p, part){
+  const OT = SEC[part] || [], NO = OT.length, L = [], nm = SECNAME[part];
+  let open;
+  if (!NO) open = `今日は、${nm}のニュースはありません。`;
+  else if (part === "pol"){
+    const nj = OT.filter(o=>o.area==="日本").length, nw = NO - nj;
+    open = `ここからは、政治のニュースです。日本の政治が${nj}本、海外の政治が${nw}本です。`;
+  } else open = `ここからは、くらしのニュースです。今日は${NO}本です。`;
+  L.push({g:0, kind:"oopen", text: open});
   OT.forEach((o,oi)=>{
-    const lead = oi===0 ? "最初は" : oi===NO-1 ? "最後は" : "続いては";
-    L.push({g:oi+1, o:oi, kind:"otitle", text:`${lead}、${o.tag}の話題です。${o.title}。`});
+    let lead;
+    if (part === "pol"){
+      const firstOfArea = oi===0 || OT[oi-1].area !== o.area;
+      lead = firstOfArea ? (o.area==="日本" ? "まずは、日本の政治から。" : "ここからは、海外の政治です。") : "続いては、";
+      L.push({g:oi+1, o:oi, kind:"otitle", text:`${lead}${o.tag}の話題です。${o.title}。`});
+    } else {
+      lead = oi===0 ? "最初は" : oi===NO-1 ? "最後は" : "続いては";
+      L.push({g:oi+1, o:oi, kind:"otitle", text:`${lead}、${o.tag}の話題です。${o.title}。`});
+    }
     o.body.forEach((pt,k)=> L.push({g:oi+1, o:oi, kind:"opt", k, text:firstSentence(pt)}));
     if (o.todo && o.todo.length) L.push({g:oi+1, o:oi, kind:"otodo", text:`自分でできることは、${o.todo.map(x=>x.replace(/[。]$/,"")).join("、")}、などです。`});
   });
-  L.push({g:NO+1, kind:"close", text:"以上、そのほかのニュースでした。今日も、いってらっしゃい。"});
+  L.push({g:NO+1, kind:"close", text: part==="pol" ? "以上、政治のニュースでした。続けて、くらしのニュースも聞けますよ。" : "以上、くらしのニュースでした。今日も、いってらっしゃい。"});
   ST.lines = L; ST.groups = NO + 2;
   document.getElementById("stBars").innerHTML = Array.from({length:ST.groups},()=>"<i><b></b></i>").join("");
   castTicker(p);
 }
 function monitorHTML(l){
-  const OT = DAY.other || [];
-  if (l.kind === "oopen") return `<div class="orb"></div><span class="m-tag">そのほかのニュース</span><div class="m-num">${OT.length}本</div><ul class="m-list">${OT.map(o=>`<li><em>${o.tag}</em>${esc(o.title)}</li>`).join("")}</ul>`;
+  const OT = secItems(), nm = SECNAME[ST.part] || "";
+  const shortOf = o => o.short || o.title;
+  if (l.kind === "oopen"){
+    const rows = ST.part === "pol"
+      ? ["日本","海外"].map(a=>({k:a, v:OT.filter(o=>o.area===a).map(o=>o.tag).join("・")})).filter(r=>r.v)
+      : OT.map(o=>({k:o.tag, v:shortOf(o)}));
+    return `<div class="orb"></div><span class="m-tag">${nm}のニュース</span><div class="m-num">${OT.length}本</div><ul class="m-list cp">${rows.map(r=>`<li><em>${esc(r.k)}</em>${esc(r.v)}</li>`).join("")}</ul>`;
+  }
   if (l.o !== undefined){
     const o = OT[l.o];
     const small = l.kind==="opt" ? `ポイント ${l.k+1}／${o.body.length}` : l.kind==="otodo" ? "自分でできること" : (o.heavy ? "少し重めの話題" : "見出し");
-    return `<div class="orb"></div><span class="m-tag">そのほか ${l.o+1}／${OT.length}・${o.tag}</span><div class="m-num">${esc(o.tag)}</div><div class="m-cap">${esc(o.when||"")}</div><div class="m-head"><small>${small}</small>${esc(o.title)}</div>`;
+    const big = o.area || o.tag, fs = big.length > 3 ? ' style="font-size:30px"' : "";
+    return `<div class="orb"></div><span class="m-tag">${nm} ${l.o+1}／${OT.length}・${o.area ? esc(o.area)+"・" : ""}${esc(o.tag)}</span><div class="m-num"${fs}>${esc(big)}</div><div class="m-cap">${o.area ? esc(o.tag)+"・" : ""}${esc(o.when||"")}</div><div class="m-head"><small>${small}</small>${esc(shortOf(o))}</div>`;
   }
-  if (l.kind === "close" && ST.part === "other") return `<div class="orb"></div><span class="m-tag">おしまい</span><div class="m-num">また明日</div><div class="m-cap">そのほかのニュースも、記事で読めます</div>`;
+  if (l.kind === "close" && ST.part !== "econ") return `<div class="orb"></div><span class="m-tag">おしまい</span><div class="m-num">また明日</div><div class="m-cap">${nm}のニュースも、記事で読めます</div>`;
   const p = portfolio(), NA = DAY.articles.length;
   if (l.kind === "open") return `<div class="orb"></div><span class="m-tag">${DAY.label}</span><div class="m-num">朝のニュース</div><div class="m-cap">ニュース${NA}本と、あなたの株</div>`;
   if (l.kind === "day") return `<div class="orb"></div><span class="m-tag">あなたの株</span><div class="m-num ${dirClass(Math.round(l.val))}">${signed(l.val)}</div><div class="m-cap">きのうの動き・いまの資産 ${yen(p.total)}</div>`;
@@ -1403,9 +1455,9 @@ function stShow(i){
   mon.innerHTML = monitorHTML(l);
   faceThenRest(document.querySelector(".anchor"), castFaceFor(l), 3000);
   mon.querySelectorAll(":scope > *:not(.orb)").forEach(el=>{ el.classList.add("m-in"); });
-  if (l.o !== undefined){ const o = DAY.other[l.o]; document.getElementById("stTag").textContent = `そのほか${l.o+1}・${o.tag}`; document.getElementById("stHead").textContent = o.title; }
+  if (l.o !== undefined){ const o = secItems()[l.o]; document.getElementById("stTag").textContent = `${SECNAME[ST.part]}${l.o+1}・${o.area ? o.area+"・" : ""}${o.tag}`; document.getElementById("stHead").textContent = o.short || o.title; }
   else if (l.a !== undefined){ const a = DAY.articles[l.a]; document.getElementById("stTag").textContent = `ニュース${l.a+1}・${a.tag}`; document.getElementById("stHead").textContent = a.short; }
-  else { document.getElementById("stTag").textContent = l.kind==="close" ? "おしまい" : ST.part==="other" ? "そのほか" : "オープニング"; document.getElementById("stHead").textContent = DAY.label; }
+  else { document.getElementById("stTag").textContent = l.kind==="close" ? "おしまい" : ST.part!=="econ" ? SECNAME[ST.part] : "オープニング"; document.getElementById("stHead").textContent = DAY.label; }
   document.querySelectorAll("#stBars b").forEach((b,k)=>{ b.style.width = k < l.g ? "100%" : k === l.g ? "50%" : "0"; });
   const t = document.getElementById("stText"), cap = document.getElementById("stCap");
   t.innerHTML = window.__chunks(l.text).map(ch=>{ const h=[...ch].map(c=>`<i>${esc(c)}</i>`).join(""); return /[0-9０-９！？!?]/.test(ch) && ch.length<=18 ? `<bdi class="nb">${h}</bdi>` : h; }).join("<wbr>");
@@ -1435,8 +1487,14 @@ function stFinishOrNext(){
 function stEnd(){
   stClear(); try{ speechSynthesis.cancel(); }catch(e){}
   ST.typing = false; ST.spoken = true; stTalking();
-  const oth = ST.part === "other";
-  document.getElementById("stText").innerHTML = `${oth ? "そのほかのニュース" : "株と経済のニュース"}は以上です。<span class="st-end">${oth ? `<button type="button" class="btn orange" id="stRead">記事を読む</button><button type="button" class="btn line" data-part="econ">経済のパートを聞く</button>` : `<button type="button" class="btn orange" data-part="other">そのほかを聞く</button><button type="button" class="btn line" id="stRead">記事を読む</button>`}<button type="button" class="btn line" id="stAgain">もう一度</button></span>`;
+  const pt = ST.part;
+  const done = pt==="pol" ? "政治のニュース" : pt==="life" ? "くらしのニュース" : "株と経済のニュース";
+  const btns = pt==="econ"
+    ? `<button type="button" class="btn orange" data-part="pol">政治を聞く</button><button type="button" class="btn line" id="stRead">記事を読む</button>`
+    : pt==="pol"
+    ? `<button type="button" class="btn orange" data-part="life">くらしを聞く</button><button type="button" class="btn line" id="stRead">記事を読む</button>`
+    : `<button type="button" class="btn orange" id="stRead">記事を読む</button><button type="button" class="btn line" data-part="econ">経済のパートを聞く</button>`;
+  document.getElementById("stText").innerHTML = `${done}は以上です。<span class="st-end">${btns}<button type="button" class="btn line" id="stAgain">もう一度</button></span>`;
   document.querySelectorAll("#stBars b").forEach(b=>b.style.width="100%");
 }
 function fitAnchor(){
@@ -1466,7 +1524,7 @@ function jumpArticle(dir){
   stShow(i < 0 ? 0 : i);
 }
 document.getElementById("stCap").addEventListener("click", e => {
-  if (e.target.closest("#stRead")){ const oth = ST.part === "other"; closeCast(); go("articles"); setKind(oth ? "other" : "stock"); return; }
+  if (e.target.closest("#stRead")){ const pt = ST.part; closeCast(); go("articles"); setKind(pt==="pol" ? "pol" : pt==="life" ? "life" : "stock"); return; }
   if (e.target.closest("#stAgain")){ stShow(0); return; }
   if (ST.i >= ST.lines.length) return;
   stFinishOrNext();
@@ -1590,7 +1648,7 @@ function castFaceFor(l){
   if (l.kind === "impact") return l.val > 0 ? "f7" : l.val < 0 ? "f2" : "f0";
   if (l.kind === "close") return "f5";
   if (l.kind === "oopen") return "f1";
-  if (l.kind === "otitle") return DAY.other[l.o].heavy ? "f2" : "f6";
+  if (l.kind === "otitle") return secItems()[l.o].heavy ? "f2" : "f6";
   return "f0";
 }
 function miniLine(view){
@@ -1620,7 +1678,7 @@ const touchAway = e => { if (!mini.classList.contains("say") || Date.now() - sho
 window.addEventListener("hashchange", ()=>{ const v=hv(); miniSay(VIEWS.includes(v)?v:"home"); });
 
 render(); show(); window.__phrasify(document.body);
-document.getElementById("castSub").textContent = `キャスターが今日のニュース${DAY.articles.length}本を読みます`;
+document.getElementById("castSub").textContent = `経済${DAY.articles.length}本・政治${SEC.pol.length}本・くらし${SEC.life.length}本を、キャスターが読みます`;
 let seenToday = false;
 try { seenToday = localStorage.getItem("highlight-seen") === DAY.date; } catch(e) {}
 if (!seenToday) openStory();
